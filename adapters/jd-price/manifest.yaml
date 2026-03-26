@@ -1,0 +1,49 @@
+id: jd-price
+name: 京东价格监控
+version: "1.0.0"
+author: crawfish
+description: 京东商品价格抓取与监控
+icon: 🛒
+entry_url: https://jd.com
+
+tasks:
+  - id: shop_products
+    name: 店铺商品抓取
+    description: 抓取京东店铺所有商品价格
+    script: shop-products.js
+    params:
+      - id: shop_url
+        type: text
+        label: 店铺链接
+        placeholder: https://mall.jd.com/index-123456.html
+        required: true
+        hint: 打开店铺主页，复制链接
+      - id: check_price
+        type: checkbox
+        label: 高级选项
+        options:
+          - value: use_api
+            label: 使用价格API补查（更准确但较慢）
+    trigger: manual
+    timeout: 600
+    max_pages: 100
+    page_delay: 2000
+    output:
+      - type: excel
+        filename: "京东商品价格_{date}"
+
+  - id: product_detail
+    name: 单品价格查询
+    description: 查询单个商品详情和价格历史
+    script: product-detail.js
+    params:
+      - id: sku_id
+        type: text
+        label: 商品SKU
+        placeholder: 如：100012043978
+        required: true
+        hint: 从商品URL中获取SKU ID
+    trigger: manual
+    output:
+      - type: json
+        filename: "商品_{sku_id}_{datetime}"

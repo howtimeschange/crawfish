@@ -1,0 +1,70 @@
+id: douyin-shop
+name: 抖音小店
+version: "1.0.0"
+author: crawfish
+description: 抖音电商罗盘数据抓取
+icon: 🎵
+entry_url: https://fxg.jinritemai.com
+alt_domains:
+  - jinritemai.com
+  - fxg.jinritemai.com
+
+auth:
+  check_script: auth-check.js
+  login_url: https://fxg.jinritemai.com/login
+  login_hint: 请先登录抖音小店
+
+tasks:
+  - id: product_list
+    name: 商品列表
+    description: 抓取店铺商品数据
+    script: product-list.js
+    entry_url: https://fxg.jinritemai.com/ffa/g/list
+    params:
+      - id: status
+        type: select
+        label: 商品状态
+        default: "0"
+        options:
+          - value: "0"
+            label: 全部
+          - value: "1"
+            label: 售卖中
+          - value: "2"
+            label: 已下架
+      - id: keyword
+        type: text
+        label: 搜索关键词
+        placeholder: 输入商品名称或ID
+        hint: 留空抓取全部
+    trigger: manual
+    timeout: 600
+    max_pages: 50
+    page_delay: 3000
+    output:
+      - type: excel
+        filename: "抖音商品_{date}"
+        sheet_name: 商品列表
+
+  - id: order_list
+    name: 订单列表
+    description: 抓取订单数据
+    script: order-list.js
+    entry_url: https://fxg.jinritemai.com/ffa/m/order
+    params:
+      - id: date_range
+        type: select
+        label: 时间范围
+        default: "7"
+        options:
+          - value: "1"
+            label: 今日
+          - value: "7"
+            label: 近7天
+          - value: "30"
+            label: 近30天
+    trigger: manual
+    timeout: 300
+    output:
+      - type: excel
+        filename: "抖音订单_{date}"
